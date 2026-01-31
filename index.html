@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calcolatrice – Perdita</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; background:#f6f7f9; }
+    .wrap { max-width: 860px; margin: 28px auto; padding: 0 16px; }
+    .card { background:#fff; border:1px solid #e6e8ec; border-radius: 14px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p  { margin: 0 0 14px; color:#4b5563; }
+    .notes { margin: 6px 0 14px; padding-left: 18px; color:#374151; font-size: 13px; }
+    .notes li { margin: 6px 0; }
+    .grid { display:grid; grid-template-columns: 1fr 240px; gap: 10px 12px; align-items:center; }
+    label { font-size: 14px; color:#111827; }
+    input[type="number"] { width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; }
+    .row { margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap; }
+    button { border:0; border-radius: 12px; padding: 10px 14px; font-size: 14px; cursor:pointer; }
+    .primary { background:#111827; color:#fff; }
+    .ghost { background:#eef2ff; color:#111827; }
+    .results { margin-top: 16px; padding: 14px; border-radius: 12px; background:#f8fafc; border:1px dashed #cbd5e1; }
+    .kpi { margin: 0; color:#6b7280; font-size: 12px; letter-spacing: .02em; }
+    .value { margin: 4px 0 14px; font-size: 26px; font-weight: 900; }
+    .small { font-size: 13px; color:#374151; display:grid; gap:6px; }
+    .line { display:flex; justify-content:space-between; gap:12px; }
+    .line span:last-child { font-variant-numeric: tabular-nums; }
+    details { margin-top: 10px; }
+    summary { cursor:pointer; color:#111827; font-weight: 600; }
+    .warn { color:#b45309; font-size: 12px; margin-top: 10px; display:none; }
+    .foot { margin-top: 10px; font-size: 12px; color:#6b7280; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Calcolatrice</h1>
+
+      <ol class="notes">
+        <li>Per la voce <strong>SUPERMINIMO PROFESSIONALE</strong> utilizzare i valori antecedenti alla firma del recente accordo sulla salarizzazione (p.e. agosto 2025).</li>
+        <li>Gli incrementi sono stati calcolati per <strong>14 mensilità</strong> tranne che per l’<strong>INDENNITA' INTEGRATIVA SPECIALE</strong>.</li>
+      </ol>
+
+      <p>Inserisci i valori mensili delle 5 voci. Il calcolo produce: <strong>PERDITA MENSILE</strong>, <strong>PERDITA ANNUALE</strong>, <strong>PERDITA ALLA PENSIONE</strong>.</p>
+
+      <div class="grid">
+        <label for="anni">ANNI ALLA PENSIONE</label>
+        <input id="anni" type="number" step="1" min="0" placeholder="es. 12" />
+
+        <label for="minimo">MINIMO CONTRATTUALE</label>
+        <input id="minimo" type="number" step="0.01" min="0" placeholder="€" />
+
+        <label for="iis">INDENNITA' INTEGRATIVA SPECIALE</label>
+        <input id="iis" type="number" step="0.01" min="0" placeholder="€" />
+
+        <label for="scatto">SCATTO ANOMALO</label>
+        <input id="scatto" type="number" step="0.01" min="0" placeholder="€" />
+
+        <label for="sup">SUPERMINIMO PROFESSIONALE</label>
+        <input id="sup" type="number" step="0.01" min="0" placeholder="€" />
+
+        <label for="supR">SUPERMINIMO PROFESSIONALE RISTRUTTURAZIONE SALARIALE</label>
+        <input id="supR" type="number" step="0.01" min="0" placeholder="€" />
+      </div>
+
+      <div class="row">
+        <button class="primary" id="calcBtn">Calcola</button>
+        <button class="ghost" id="resetBtn" type="button">Azzera</button>
+      </div>
+
+      <div class="warn" id="warn">
+        Compila almeno una delle 5 voci stipendiali. “Anni alla pensione” da solo non basta.
+      </div>
+
+      <div class="results" id="results" style="display:none;">
+        <p class="kpi">PERDITA MENSILE</p>
+        <p class="value" id="perditaMensile">€ 0,00</p>
+
+        <p class="kpi">PERDITA ANNUALE</p>
+        <p class="value" id="perditaAnnuale">€ 0,00</p>
+
+        <p class="kpi">PERDITA ALLA PENSIONE</p>
+        <p class="value" id="perditaPensione">€ 0,00</p>
+
+        <details>
+          <summary>Dettaglio calcolo</summary>
+          <div class="small" style="margin-top:10px;">
+            <div class="line">
+              <span>somma_1 (mensile)</span>
+              <span id="somma1Mensile">€ 0,00</span>
+            </div>
+            <div class="line">
+              <span>somma_2 (mensile)</span>
+              <span id="somma2Mensile">€ 0,00</span>
+            </div>
+            <div class="line">
+              <span>somma_1_1 (annuale)</span>
+              <span id="somma1Annuale">€ 0,00</span>
+            </div>
+            <div class="line">
+              <span>somma_2_2 (annuale)</span>
+              <span id="somma2Annuale">€ 0,00</span>
+            </div>
+          </div>
+        </details>
+
+        <div class="foot">
+          Nota: Annualizzazione a 14 mensilità, tranne <strong>IIS</strong> a 13 mensilità.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ids = ["minimo","iis","scatto","sup","supR"];
+    const el = (id) => document.getElementById(id);
+
+    function euro(n) {
+      const v = Number.isFinite(n) ? n : 0;
+      return v.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+    }
+
+    function readNumber(id) {
+      const raw = (el(id).value || "").toString().trim().replace(",", ".");
+      const v = parseFloat(raw);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function calculate() {
+      const anni = Math.max(0, Math.floor(readNumber("anni")));
+
+      const allEmpty = ids.every(id => (el(id).value || "").trim() === "");
+      if (allEmpty) {
+        el("warn").style.display = "block";
+        el("results").style.display = "none";
+        return;
+      }
+      el("warn").style.display = "none";
+
+      // Valori mensili base
+      const minimo = readNumber("minimo");
+      const iis    = readNumber("iis");
+      const scatto = readNumber("scatto");
+      const sup    = readNumber("sup");
+      const supR   = readNumber("supR");
+
+      // Scenario 1: (+4,2%) poi (+1,9%) su ciascuna voce (composto)
+      const s1 = (v) => v * 1.042 * 1.019;
+
+      // Scenario 2: (+2,5%) su ciascuna voce
+      const s2 = (v) => v * 1.025;
+
+      // ====== MENSILE (come da tuo Excel) ======
+      // somma_1: somma delle 5 voci dopo scenario 1
+      const somma_1 =
+        s1(minimo) + s1(iis) + s1(scatto) + s1(sup) + s1(supR);
+
+      // somma_2: somma delle 5 voci dopo scenario 2
+      const somma_2 =
+        s2(minimo) + s2(iis) + s2(scatto) + s2(sup) + s2(supR);
+
+      // PERDITA MENSILE = somma_1 - somma_2
+      const perditaMensile = somma_1 - somma_2;
+
+      // ====== ANNUALE (come da tuo Excel) ======
+      // somma_1_1: annualizzazione scenario 1 (14 mensilità, IIS 13)
+      const somma_1_1 =
+        (s1(minimo) * 14) +
+        (s1(iis)    * 13) +
+        (s1(scatto) * 14) +
+        (s1(sup)    * 14) +
+        (s1(supR)   * 14);
+
+      // somma_2_2: annualizzazione scenario 2 (14 mensilità, IIS 13)
+      const somma_2_2 =
+        (s2(minimo) * 14) +
+        (s2(iis)    * 13) +
+        (s2(scatto) * 14) +
+        (s2(sup)    * 14) +
+        (s2(supR)   * 14);
+
+      // PERDITA ANNUALE = somma_1_1 - somma_2_2
+      const perditaAnnuale = somma_1_1 - somma_2_2;
+
+      // PERDITA ALLA PENSIONE = PERDITA ANNUALE * anni alla pensione
+      const perditaPensione = perditaAnnuale * anni;
+
+      // Output principali (titoli come richiesto)
+      el("perditaMensile").textContent  = euro(perditaMensile);
+      el("perditaAnnuale").textContent  = euro(perditaAnnuale);
+      el("perditaPensione").textContent = euro(perditaPensione);
+
+      // Dettaglio: mostriamo le somme esattamente come le hai definite
+      el("somma1Mensile").textContent = euro(somma_1);
+      el("somma2Mensile").textContent = euro(somma_2);
+      el("somma1Annuale").textContent = euro(somma_1_1);
+      el("somma2Annuale").textContent = euro(somma_2_2);
+
+      el("results").style.display = "block";
+    }
+
+    function resetAll() {
+      ["anni", ...ids].forEach(id => el(id).value = "");
+      el("results").style.display = "none";
+      el("warn").style.display = "none";
+    }
+
+    el("calcBtn").addEventListener("click", calculate);
+    el("resetBtn").addEventListener("click", resetAll);
+  </script>
+</body>
+</html>
